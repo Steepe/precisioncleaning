@@ -37,9 +37,16 @@ $social = [
     <title><?= esc($pageTitle ?? $siteName) ?></title>
     <meta name="description" content="<?= esc($seoDescription ?? cms_setting('seo.description', 'Professional residential, commercial, and short-term rental cleaning across Toronto and the GTA.')) ?>">
     <meta name="robots" content="<?= esc($seoRobots ?? cms_setting('seo.robots', 'index,follow')) ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/site.css') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/css/precision.css') ?>">
-    <script defer src="<?= base_url('assets/js/site.js') ?>"></script>
+<?php
+    $asset = static function (string $path): string {
+        $full = FCPATH . $path;
+        $ver = is_file($full) ? filemtime($full) : null;
+        return base_url($path) . ($ver ? '?v=' . $ver : '');
+    };
+?>
+    <link rel="stylesheet" href="<?= $asset('assets/css/site.css') ?>">
+    <link rel="stylesheet" href="<?= $asset('assets/css/precision.css') ?>">
+    <script defer src="<?= $asset('assets/js/site.js') ?>"></script>
 </head>
 <body class="ps-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -184,5 +191,9 @@ $social = [
             </div>
         </div>
     </footer>
+
+    <button class="ps-to-top" type="button" aria-label="Back to top" data-to-top>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
 </body>
 </html>
