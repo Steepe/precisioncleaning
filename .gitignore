@@ -16,3 +16,10 @@ application/logs/*
 !application/logs/index.html
 !application/logs/.htaccess
 /vendor/
+/public/writable/session
+/writable/debugbar
+writable/debugbar/debugbar_1785464141.311073.json
+/writable/debugbar
+.DS_Store
+/writable/logs
+vendor.zip
