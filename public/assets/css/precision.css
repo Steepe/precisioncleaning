@@ -456,6 +456,8 @@
     margin-bottom: 22px;
 }
 .ps-footer-brand img { height: 50px; width: auto; margin-bottom: 20px; }
+.ps-footer-slogan { font-family: "Teko", sans-serif; text-transform: uppercase; font-size: 26px; line-height: 1; letter-spacing: .01em; color: #fff; margin-bottom: 14px; }
+.ps-footer-slogan span { color: var(--cyan); }
 .ps-footer-brand p { font-size: 14.5px; max-width: 34ch; }
 .ps-footer-social { display: flex; gap: 10px; margin-top: 22px; }
 .ps-footer-links { display: flex; flex-direction: column; gap: 12px; }
@@ -729,6 +731,30 @@
     .ps-process-grid { grid-template-columns: 1fr; gap: 40px; }
     .ps-process-grid::before { display: none; }
 }
+
+/* ---- Property types (Offices / Homes / Airbnb) ---- */
+.ps-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.ps-type { position: relative; overflow: hidden; border-radius: 4px; aspect-ratio: 4/3; }
+.ps-type img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.ps-type:hover img { transform: scale(1.05); }
+.ps-type::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,27,51,0) 40%, rgba(7,27,51,.82) 100%); }
+.ps-type-label { position: absolute; left: 18px; bottom: 16px; z-index: 1; color: #fff; font-family: "Manrope", sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
+@media (max-width: 760px) { .ps-types { grid-template-columns: 1fr; } }
+
+/* ---- Proudly serving ---- */
+.ps-serving { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ps-serving-head h2 { display: inline-flex; align-items: center; gap: 14px; }
+.ps-serving-pin { width: 34px; height: 34px; color: var(--blue); }
+.ps-serving-areas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.ps-serving-areas span { font-family: "Manrope", sans-serif; font-weight: 700; font-size: 14px; letter-spacing: .04em; color: var(--navy); background: #fff; border: 1px solid var(--line); padding: 11px 20px; border-radius: 999px; }
+.ps-serving-areas .ps-serving-more { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* ---- Slogan band (flyer's bottom bar) ---- */
+.ps-slogan-band { background: var(--blue); color: #fff; }
+.ps-slogan-inner { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 22px 24px; text-align: center; }
+.ps-slogan-text { font-family: "Teko", sans-serif; text-transform: uppercase; font-size: clamp(20px, 3vw, 34px); line-height: 1; letter-spacing: .06em; }
+.ps-slogan-spark { color: var(--cyan); font-size: 16px; letter-spacing: .3em; }
+@media (max-width: 560px) { .ps-slogan-spark { display: none; } }
 
 /* ---- Button sheen on hover ---- */
 .ps-btn { position: relative; overflow: hidden; }
