@@ -34,12 +34,21 @@
             </div>
             <button class="button button-primary" type="submit">Send enquiry</button>
         </form>
+        <?php
+            $addr = cms_setting('contact.address', $contactAddress ?? '');
+            $tel  = cms_setting('contact.phone_tel', '+1' . preg_replace('/\D+/', '', (string) $contactPhone));
+        ?>
         <aside class="form-aside card">
             <h2>Contact details</h2>
-            <p><?= esc($contactEmail) ?></p>
-            <p><?= esc($contactPhone) ?></p>
-            <p><?= esc($contactAddress) ?></p>
-            <p><?= esc($businessHours) ?></p>
+            <p><strong><?= esc($siteName) ?></strong></p>
+            <?php if (! empty($addr)): ?><p><?= nl2br(esc($addr)) ?></p><?php endif; ?>
+            <p>
+                <strong>Tel:</strong> <a href="tel:<?= esc($tel) ?>"><?= esc($contactPhone) ?></a><br>
+                <strong>Email:</strong> <a href="mailto:<?= esc($contactEmail) ?>"><?= esc($contactEmail) ?></a>
+            </p>
+            <?php if (! empty($businessHours)): ?>
+                <p><strong>Hours:</strong> <?= esc($businessHours) ?></p>
+            <?php endif; ?>
         </aside>
     </div>
 </section>
