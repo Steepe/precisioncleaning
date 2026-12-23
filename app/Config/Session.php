@@ -136,6 +136,17 @@ class Session extends BaseConfig
             env('session.regenerateDestroy', true),
             FILTER_VALIDATE_BOOL,
         );
-        $this->savePath = (string) env('session.savePath', $this->savePath);
+        $configuredSavePath = trim((string) env('session.savePath', $this->savePath));
+
+        // Environment values are often written as "writable/session". Resolve
+        // those relative paths from the application root instead of the server
+        // process working directory.
+        if ($configuredSavePath !== '' && ! preg_match('#^(?:[A-Za-z]:[\\\\/]|/)#', $configuredSavePath)) {
+            $configuredSavePath = rtrim(ROOTPATH, DIRECTORY_SEPARATOR)
+                . DIRECTORY_SEPARATOR
+                . ltrim($configuredSavePath, '/\\');
+        }
+
+        $this->savePath = $configuredSavePath !== '' ? $configuredSavePath : WRITEPATH . 'session';
     }
 }

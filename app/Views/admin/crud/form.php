@@ -43,6 +43,33 @@
                     <input class="form-control" type="number" id="<?= esc($name) ?>" name="<?= esc($name) ?>" value="<?= esc((string) $value) ?>">
                 <?php elseif ($type === 'date'): ?>
                     <input class="form-control" type="date" id="<?= esc($name) ?>" name="<?= esc($name) ?>" value="<?= esc((string) $value) ?>">
+                <?php elseif ($type === 'image'): ?>
+                    <?php $assets = $mediaAssets ?? []; $current = (string) $value; ?>
+                    <div data-media-picker>
+                        <input type="hidden" name="<?= esc($name) ?>" value="<?= esc($current) ?>" data-media-input>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="border rounded bg-light d-flex align-items-center justify-content-center overflow-hidden" style="width:104px;height:78px;" data-media-preview>
+                                <?php if ($current !== ''): ?>
+                                    <img src="<?= site_url('media/' . (int) $current) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+                                <?php else: ?>
+                                    <span class="text-muted small">No image</span>
+                                <?php endif; ?>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-media-clear>Remove</button>
+                            <a class="btn btn-sm btn-outline-secondary" href="<?= site_url('admin/media') ?>" target="_blank" rel="noopener">Upload / Manage</a>
+                        </div>
+                        <?php if (! empty($assets)): ?>
+                            <div class="d-flex flex-wrap gap-2 border rounded p-2" style="max-height:230px;overflow-y:auto;" data-media-grid>
+                                <?php foreach ($assets as $a): ?>
+                                    <button type="button" class="btn p-0 border rounded overflow-hidden <?= $current === (string) $a['id'] ? 'border-primary border-2' : '' ?>" style="width:80px;height:62px;" data-media-pick data-id="<?= esc($a['id']) ?>" title="<?= esc($a['original_name'] ?? '') ?>">
+                                        <img src="<?= site_url('media/' . (int) $a['id']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php else: ?>
+                            <div class="form-text">No media yet — <a href="<?= site_url('admin/media') ?>" target="_blank" rel="noopener">upload images</a> in the Media library, then choose one here.</div>
+                        <?php endif; ?>
+                    </div>
                 <?php else: ?>
                     <input class="form-control" type="text" id="<?= esc($name) ?>" name="<?= esc($name) ?>" value="<?= esc((string) $value) ?>">
                 <?php endif; ?>

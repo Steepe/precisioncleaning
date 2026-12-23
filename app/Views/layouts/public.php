@@ -126,7 +126,7 @@ $social = [
         <div class="ps-footer-grid">
             <div class="ps-footer-brand">
                 <img src="<?= esc($logoUrl) ?>" alt="<?= esc($siteName) ?>">
-                <p class="ps-footer-slogan">Precision in Every Clean. <span>Sparkle</span> in Every Space.</p>
+                <p class="ps-footer-slogan"><?= str_replace('Sparkle', '<span>Sparkle</span>', esc(cms_setting('home.slogan', 'Precision in Every Clean. Sparkle in Every Space.'))) ?></p>
                 <p><?= esc(cms_setting('site.footer_tagline', 'Professional residential, commercial, and short-term rental cleaning across Toronto and the Greater Toronto Area.')) ?></p>
                 <div class="ps-footer-social">
                     <?php foreach ($social as $s): ?>

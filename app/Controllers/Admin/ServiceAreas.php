@@ -21,6 +21,7 @@ class ServiceAreas extends CrudController
                 ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'rules' => 'required|max_length[255]'],
                 ['name' => 'slug', 'label' => 'Slug', 'type' => 'slug', 'source' => 'title', 'rules' => 'required|max_length[190]'],
                 ['name' => 'summary', 'label' => 'Summary', 'type' => 'textarea', 'rules' => 'permit_empty|max_length[1000]', 'width' => 'col-12'],
+                ['name' => 'image_id', 'label' => 'Featured Image', 'type' => 'image', 'rules' => 'permit_empty|is_natural', 'width' => 'col-12'],
                 ['name' => 'city', 'label' => 'City', 'type' => 'text', 'rules' => 'permit_empty|max_length[120]'],
                 ['name' => 'state', 'label' => 'State', 'type' => 'text', 'rules' => 'permit_empty|max_length[120]'],
                 ['name' => 'postcode', 'label' => 'Postcode', 'type' => 'text', 'rules' => 'permit_empty|max_length[20]'],

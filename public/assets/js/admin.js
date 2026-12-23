@@ -1,3 +1,4 @@
+/* Homepage section builder (repeatable rows) */
 (() => {
     const addButton = document.querySelector('[data-add-section]');
     const list = document.querySelector('[data-section-list]');
@@ -28,5 +29,52 @@
         const clone = template.content.firstElementChild.cloneNode(true);
         renameFields(clone, index);
         list.appendChild(clone);
+    });
+})();
+
+/* Media image picker (choose a featured image from the Media library) */
+(() => {
+    const pickers = document.querySelectorAll('[data-media-picker]');
+    if (!pickers.length) {
+        return;
+    }
+
+    pickers.forEach((picker) => {
+        const input = picker.querySelector('[data-media-input]');
+        const preview = picker.querySelector('[data-media-preview]');
+        const tiles = picker.querySelectorAll('[data-media-pick]');
+        const clearBtn = picker.querySelector('[data-media-clear]');
+        if (!input) {
+            return;
+        }
+
+        const highlight = (activeId) => {
+            tiles.forEach((t) => {
+                t.classList.toggle('border-primary', t.getAttribute('data-id') === activeId);
+                t.classList.toggle('border-2', t.getAttribute('data-id') === activeId);
+            });
+        };
+
+        tiles.forEach((tile) => {
+            tile.addEventListener('click', () => {
+                const id = tile.getAttribute('data-id');
+                input.value = id;
+                highlight(id);
+                if (preview) {
+                    const img = tile.querySelector('img');
+                    preview.innerHTML = img ? img.outerHTML : '';
+                }
+            });
+        });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                highlight(null);
+                if (preview) {
+                    preview.innerHTML = '<span class="text-muted small">No image</span>';
+                }
+            });
+        }
     });
 })();

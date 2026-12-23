@@ -5,10 +5,21 @@ declare(strict_types=1);
 namespace App\Controllers\Admin;
 
 use App\Controllers\AdminController;
+use App\Models\MediaAssetModel;
 
 abstract class CrudController extends AdminController
 {
     abstract protected function module(): array;
+
+    /**
+     * Media assets for image-picker fields.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected function mediaAssets(): array
+    {
+        return model(MediaAssetModel::class)->orderBy('created_at', 'DESC')->findAll();
+    }
 
     public function index()
     {
@@ -34,9 +45,10 @@ abstract class CrudController extends AdminController
         }
 
         return $this->render('admin/crud/form', [
-            'module' => $module,
-            'record' => [],
-            'mode'   => 'create',
+            'module'      => $module,
+            'record'      => [],
+            'mode'        => 'create',
+            'mediaAssets' => $this->mediaAssets(),
         ], 'Create ' . $module['title']);
     }
 
@@ -80,9 +92,10 @@ abstract class CrudController extends AdminController
         }
 
         return $this->render('admin/crud/form', [
-            'module' => $module,
-            'record' => $record,
-            'mode'   => 'edit',
+            'module'      => $module,
+            'record'      => $record,
+            'mode'        => 'edit',
+            'mediaAssets' => $this->mediaAssets(),
         ], 'Edit ' . $module['title']);
     }
 
@@ -176,6 +189,11 @@ abstract class CrudController extends AdminController
 
             if ($type === 'number') {
                 $payload[$name] = $value === null || $value === '' ? 0 : (int) $value;
+                continue;
+            }
+
+            if ($type === 'image') {
+                $payload[$name] = $value === null || $value === '' ? null : (int) $value;
                 continue;
             }
 

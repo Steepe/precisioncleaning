@@ -2,30 +2,61 @@
 /** @var array $services */
 /** @var array $testimonials */
 
+/* Everything on this page is CMS-driven: text comes from Site Settings
+   (Admin → Site Settings → Homepage …), services from Admin → Services,
+   testimonials from Admin → Testimonials. Defaults below preserve the
+   flyer content when a setting has not been filled in yet. */
+$set = static fn (string $key, string $default): string => (string) cms_setting($key, $default);
+
 $phoneDisplay = cms_setting('contact.phone', '437-448-6479');
-$phoneTel     = cms_setting('contact.phone_tel', '+1' . preg_replace('/\D+/', '', $phoneDisplay));
-$emailAddress = cms_setting('contact.email', 'info@precisionsparklecleaning.ca');
+$phoneTel     = cms_setting('contact.phone_tel', '+1' . preg_replace('/\D+/', '', (string) $phoneDisplay));
 
 $arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
 
-/* Services — exactly as printed on the flyer */
-$serviceCards = [
-    ['title' => 'Residential Cleaning', 'url' => site_url('services/residential-cleaning'), 'img' => base_url('assets/images/residential-cleaning.jpg'), 'blurb' => 'Regular, deep & move in/out cleaning for your home.'],
-    ['title' => 'Commercial Cleaning', 'url' => site_url('services/commercial-cleaning'), 'img' => base_url('assets/images/commercial-cleaning.jpg'), 'blurb' => 'Offices, retail spaces & commercial buildings.'],
-    ['title' => 'Post-Construction Cleaning', 'url' => site_url('services/post-construction-cleaning'), 'img' => base_url('assets/images/post-construction-cleaning.jpg'), 'blurb' => 'Removing dust and debris from construction sites.'],
-    ['title' => 'Airbnb & Short-Term Rental Cleaning', 'url' => site_url('services/airbnb-cleaning'), 'img' => base_url('assets/images/airbnb-cleaning.jpg'), 'blurb' => 'Impress your guests with spotless spaces.'],
-    ['title' => 'Window Cleaning', 'url' => site_url('services/window-cleaning'), 'img' => base_url('assets/images/window-cleaning.jpg'), 'blurb' => 'Streak-free shine for a brighter view.'],
-    ['title' => 'Floor Care', 'url' => site_url('services/floor-care'), 'img' => base_url('assets/images/floor-care.jpg'), 'blurb' => 'Vacuuming, mopping, polishing & more.'],
+$slugImage = static function (string $slug): string {
+    $known = ['residential-cleaning', 'commercial-cleaning', 'airbnb-cleaning', 'post-construction-cleaning', 'window-cleaning', 'floor-care', 'recurring-cleaning', 'deep-cleaning', 'move-in-move-out-cleaning'];
+    $file = in_array($slug, $known, true) ? $slug : 'residential-cleaning';
+    return base_url('assets/images/' . $file . '.jpg');
+};
+
+/* Services — from the CMS (Admin → Services); flyer set as fallback */
+$serviceCards = ! empty($services)
+    ? array_map(static fn ($s) => [
+        'title' => $s['title'],
+        'url'   => site_url('services/' . $s['slug']),
+        'img'   => ! empty($s['image_id']) ? cms_media_url((int) $s['image_id']) : $slugImage($s['slug'] ?? ''),
+        'blurb' => cms_excerpt($s['summary'] ?? $s['body'] ?? '', 130),
+    ], $services)
+    : [
+        ['title' => 'Residential Cleaning', 'url' => site_url('services/residential-cleaning'), 'img' => base_url('assets/images/residential-cleaning.jpg'), 'blurb' => 'Regular, deep & move in/out cleaning for your home.'],
+        ['title' => 'Commercial Cleaning', 'url' => site_url('services/commercial-cleaning'), 'img' => base_url('assets/images/commercial-cleaning.jpg'), 'blurb' => 'Offices, retail spaces & commercial buildings.'],
+        ['title' => 'Post-Construction Cleaning', 'url' => site_url('services/post-construction-cleaning'), 'img' => base_url('assets/images/post-construction-cleaning.jpg'), 'blurb' => 'Removing dust and debris from construction sites.'],
+        ['title' => 'Airbnb & Short-Term Rental Cleaning', 'url' => site_url('services/airbnb-cleaning'), 'img' => base_url('assets/images/airbnb-cleaning.jpg'), 'blurb' => 'Impress your guests with spotless spaces.'],
+        ['title' => 'Window Cleaning', 'url' => site_url('services/window-cleaning'), 'img' => base_url('assets/images/window-cleaning.jpg'), 'blurb' => 'Streak-free shine for a brighter view.'],
+        ['title' => 'Floor Care', 'url' => site_url('services/floor-care'), 'img' => base_url('assets/images/floor-care.jpg'), 'blurb' => 'Vacuuming, mopping, polishing & more.'],
+    ];
+
+$badges = [
+    ['t' => $set('home.badge1_title', 'Trusted & Reliable'), 's' => $set('home.badge1_sub', 'On time, every time'), 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'],
+    ['t' => $set('home.badge2_title', 'Attention to Detail'), 's' => $set('home.badge2_sub', 'The spots others skip'), 'i' => '<path d="M12 2 15 9l7 .8-5.3 4.7L18 22l-6-3.4L6 22l1.3-7.5L2 9.8 9 9Z"/>'],
+    ['t' => $set('home.badge3_title', 'Eco-Friendly Products'), 's' => $set('home.badge3_sub', 'Safe for your space'), 'i' => '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/>'],
+    ['t' => $set('home.badge4_title', 'Satisfaction Guaranteed'), 's' => $set('home.badge4_sub', 'We stand behind it'), 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>'],
 ];
 
-/* Property types shown on the flyer */
 $propertyTypes = [
-    ['label' => 'Offices', 'img' => base_url('assets/images/commercial-cleaning.jpg')],
-    ['label' => 'Homes', 'img' => base_url('assets/images/residential-cleaning.jpg')],
-    ['label' => 'Airbnb / Rentals', 'img' => base_url('assets/images/airbnb-cleaning.jpg')],
+    ['label' => $set('home.type1_label', 'Offices'), 'img' => base_url('assets/images/commercial-cleaning.jpg')],
+    ['label' => $set('home.type2_label', 'Homes'), 'img' => base_url('assets/images/residential-cleaning.jpg')],
+    ['label' => $set('home.type3_label', 'Airbnb / Rentals'), 'img' => base_url('assets/images/airbnb-cleaning.jpg')],
 ];
 
-$areas = ['Toronto', 'North York', 'Mississauga', 'Brampton', 'Vaughan', 'Scarborough'];
+$stats = [
+    ['n' => $set('home.stat1_num', '6'), 'l' => $set('home.stat1_label', 'Cleaning Services')],
+    ['n' => $set('home.stat2_num', '6'), 'l' => $set('home.stat2_label', 'GTA Regions Served')],
+    ['n' => $set('home.stat3_num', '7'), 'l' => $set('home.stat3_label', 'Days a Week')],
+    ['n' => $set('home.stat4_num', '100%'), 'l' => $set('home.stat4_label', 'Satisfaction Guaranteed')],
+];
+
+$areas = array_values(array_filter(array_map('trim', explode(',', $set('home.serving_areas', 'Toronto, North York, Mississauga, Brampton, Vaughan, Scarborough')))));
 
 $reviewCards = ! empty($testimonials)
     ? array_map(static fn ($t) => [
@@ -49,11 +80,11 @@ $reviewCards = array_slice($reviewCards, 0, 4);
     <div class="ps-hero-accent" aria-hidden="true"></div>
     <div class="ps-hero-inner">
         <div class="ps-hero-copywrap">
-            <div class="ps-hero-eyebrow">Professional Cleaning · Toronto &amp; the GTA</div>
-            <h1 class="ps-h-xl">Clean Spaces.<br><span class="ps-accent on-dark">Better Places.</span></h1>
-            <p class="ps-hero-copy">Professional Cleaning You Can Trust. Quality You Can See.</p>
+            <div class="ps-hero-eyebrow"><?= esc($set('home.hero_eyebrow', 'Professional Cleaning · Toronto & the GTA')) ?></div>
+            <h1 class="ps-h-xl"><?= esc($set('home.hero_title', 'Clean Spaces.')) ?><br><span class="ps-accent on-dark"><?= esc($set('home.hero_title_accent', 'Better Places.')) ?></span></h1>
+            <p class="ps-hero-copy"><?= esc($set('home.hero_sub', 'Professional Cleaning You Can Trust. Quality You Can See.')) ?></p>
             <div class="ps-hero-cta">
-                <a class="ps-btn ps-btn-cyan" href="<?= site_url('quote') ?>">Free Quote Today <?= $arrow ?></a>
+                <a class="ps-btn ps-btn-cyan" href="<?= site_url('quote') ?>"><?= esc($set('home.hero_cta_label', 'Free Quote Today')) ?> <?= $arrow ?></a>
                 <a class="ps-btn ps-btn-ghost-light" href="#services">Explore Our Services</a>
             </div>
         </div>
@@ -62,8 +93,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
             <div>
-                <b>Spotless Results,<br>Every Time!</b>
-                <span>Homes · Offices · Rentals</span>
+                <b><?= esc($set('home.hero_badge_title', 'Spotless Results, Every Time!')) ?></b>
+                <span><?= esc($set('home.hero_badge_sub', 'Homes · Offices · Rentals')) ?></span>
             </div>
         </div>
         <a class="ps-hero-cue" href="#services" aria-label="Scroll to content">
@@ -72,22 +103,12 @@ $reviewCards = array_slice($reviewCards, 0, 4);
     </div>
     <div class="ps-hero-strip">
         <div class="ps-hero-strip-inner" data-reveal-group>
-            <div class="ps-hero-feat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <div><b>Trusted &amp; Reliable</b><span>On time, every time</span></div>
-            </div>
-            <div class="ps-hero-feat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 15 9l7 .8-5.3 4.7L18 22l-6-3.4L6 22l1.3-7.5L2 9.8 9 9Z"/></svg>
-                <div><b>Attention to Detail</b><span>The spots others skip</span></div>
-            </div>
-            <div class="ps-hero-feat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>
-                <div><b>Eco-Friendly Products</b><span>Safe for your space</span></div>
-            </div>
-            <div class="ps-hero-feat">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <div><b>Satisfaction Guaranteed</b><span>We stand behind it</span></div>
-            </div>
+            <?php foreach ($badges as $b): ?>
+                <div class="ps-hero-feat">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><?= $b['i'] ?></svg>
+                    <div><b><?= esc($b['t']) ?></b><span><?= esc($b['s']) ?></span></div>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -109,10 +130,9 @@ $reviewCards = array_slice($reviewCards, 0, 4);
                 Professional cleaning you can trust for homes, workplaces and short-term rentals across Toronto and the GTA — delivered with careful attention to every detail, and eco-friendly products that are safe for your space.
             </p>
             <ul class="ps-checklist">
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Trusted &amp; reliable</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Attention to detail</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Eco-friendly products</li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Satisfaction guaranteed</li>
+                <?php foreach ($badges as $b): ?>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> <?= esc($b['t']) ?></li>
+                <?php endforeach; ?>
             </ul>
             <a class="ps-btn ps-btn-primary" href="<?= site_url('quote') ?>">Get Your Free Quote <?= $arrow ?></a>
         </div>
@@ -123,8 +143,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section id="services" class="ps-section is-mist">
     <div class="ps-shell">
         <div class="ps-section-head is-center" data-reveal>
-            <div class="ps-eyebrow is-center">Our Services</div>
-            <h2 class="ps-h-lg">The Services We Provide</h2>
+            <div class="ps-eyebrow is-center"><?= esc($set('home.services_eyebrow', 'Our Services')) ?></div>
+            <h2 class="ps-h-lg"><?= esc($set('home.services_title', 'The Services We Provide')) ?></h2>
         </div>
         <div class="ps-services-grid" data-reveal-group>
             <?php foreach ($serviceCards as $i => $svc): ?>
@@ -148,8 +168,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section class="ps-section">
     <div class="ps-shell">
         <div class="ps-section-head is-center" data-reveal>
-            <div class="ps-eyebrow is-center">Every Kind of Space</div>
-            <h2 class="ps-h-lg">Trusted in Offices, Homes &amp; Rentals</h2>
+            <div class="ps-eyebrow is-center"><?= esc($set('home.types_eyebrow', 'Every Kind of Space')) ?></div>
+            <h2 class="ps-h-lg"><?= esc($set('home.types_title', 'Trusted in Offices, Homes & Rentals')) ?></h2>
         </div>
         <div class="ps-types" data-reveal-group>
             <?php foreach ($propertyTypes as $t): ?>
@@ -166,8 +186,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section class="ps-section is-dark">
     <div class="ps-shell ps-why">
         <div data-reveal>
-            <div class="ps-eyebrow on-dark">Why Choose Us</div>
-            <h2 class="ps-h-lg">Clean Spaces.<br>Better Places.</h2>
+            <div class="ps-eyebrow on-dark"><?= esc($set('home.why_eyebrow', 'Why Choose Us')) ?></div>
+            <h2 class="ps-h-lg"><?= esc($set('home.why_title', 'Clean Spaces. Better Places.')) ?></h2>
             <ul class="ps-why-list">
                 <li>
                     <span class="ps-why-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
@@ -184,10 +204,16 @@ $reviewCards = array_slice($reviewCards, 0, 4);
             </ul>
         </div>
         <div class="ps-stats" data-reveal-group>
-            <div class="ps-stat"><b data-count="6" data-suffix="">6</b><span>Cleaning Services</span></div>
-            <div class="ps-stat"><b data-count="6" data-suffix="">6</b><span>GTA Regions Served</span></div>
-            <div class="ps-stat"><b data-count="7" data-suffix="">7</b><span>Days a Week</span></div>
-            <div class="ps-stat"><b data-count="100" data-suffix="%">100%</b><span>Satisfaction Guaranteed</span></div>
+            <?php foreach ($stats as $st): $isNum = is_numeric(rtrim($st['n'], '%')); ?>
+                <div class="ps-stat">
+                    <?php if ($isNum): ?>
+                        <b data-count="<?= esc(rtrim($st['n'], '%'), 'attr') ?>" data-suffix="<?= (str_ends_with($st['n'], '%') ? '%' : '') ?>"><?= esc($st['n']) ?></b>
+                    <?php else: ?>
+                        <b><?= esc($st['n']) ?></b>
+                    <?php endif; ?>
+                    <span><?= esc($st['l']) ?></span>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
@@ -196,8 +222,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section class="ps-section">
     <div class="ps-shell">
         <div class="ps-section-head is-center" data-reveal>
-            <div class="ps-eyebrow is-center">Love From Clients</div>
-            <h2 class="ps-h-lg">What Our Clients Say</h2>
+            <div class="ps-eyebrow is-center"><?= esc($set('home.testimonials_eyebrow', 'Love From Clients')) ?></div>
+            <h2 class="ps-h-lg"><?= esc($set('home.testimonials_title', 'What Our Clients Say')) ?></h2>
         </div>
         <div class="ps-tst-grid" data-reveal-group>
             <?php foreach ($reviewCards as $r): ?>
@@ -221,8 +247,8 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section class="ps-section is-mist">
     <div class="ps-shell ps-serving" data-reveal>
         <div class="ps-serving-head">
-            <div class="ps-eyebrow">Proudly Serving</div>
-            <h2 class="ps-h-lg">Toronto &amp; the GTA
+            <div class="ps-eyebrow"><?= esc($set('home.serving_eyebrow', 'Proudly Serving')) ?></div>
+            <h2 class="ps-h-lg"><?= esc($set('home.serving_title', 'Toronto & the GTA')) ?>
                 <svg class="ps-serving-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             </h2>
         </div>
@@ -238,9 +264,9 @@ $reviewCards = array_slice($reviewCards, 0, 4);
     <div class="ps-cta-bg" aria-hidden="true"><img src="<?= base_url('assets/images/closing-background.jpg') ?>" alt=""></div>
     <div class="ps-cta-inner">
         <div data-reveal>
-            <div class="ps-eyebrow on-dark">Free Quote Today!</div>
-            <h2>Clean Spaces. Better Places.</h2>
-            <p>Call or text for a free, no-pressure quote — professional cleaning you can trust, quality you can see.</p>
+            <div class="ps-eyebrow on-dark"><?= esc($set('home.cta_eyebrow', 'Free Quote Today!')) ?></div>
+            <h2><?= esc($set('home.cta_title', 'Clean Spaces. Better Places.')) ?></h2>
+            <p><?= esc($set('home.cta_copy', 'Call or text for a free, no-pressure quote — professional cleaning you can trust, quality you can see.')) ?></p>
         </div>
         <div class="ps-cta-actions is-end" data-reveal>
             <a class="ps-btn ps-btn-cyan" href="<?= site_url('quote') ?>">Request My Free Quote <?= $arrow ?></a>
@@ -256,7 +282,7 @@ $reviewCards = array_slice($reviewCards, 0, 4);
 <section class="ps-slogan-band" aria-label="Slogan">
     <div class="ps-shell ps-slogan-inner">
         <span class="ps-slogan-spark" aria-hidden="true">✦ ✦</span>
-        <span class="ps-slogan-text">Precision in Every Clean. Sparkle in Every Space.</span>
+        <span class="ps-slogan-text"><?= esc($set('home.slogan', 'Precision in Every Clean. Sparkle in Every Space.')) ?></span>
         <span class="ps-slogan-spark" aria-hidden="true">✦ ✦</span>
     </div>
 </section>
