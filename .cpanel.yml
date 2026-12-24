@@ -12,5 +12,3 @@ deployment:
     - /bin/cp spark "$DEPLOYPATH"
 
     - /bin/chmod +x "$DEPLOYPATH/spark"
-
-    - cd "$DEPLOYPATH" && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
