@@ -1,9 +1,14 @@
 <?php /** @var array $services */ ?>
 <section class="section hero hero-page">
-    <div class="container">
-        <p class="eyebrow">Quote Request</p>
-        <h1>Tell us what you need cleaned.</h1>
-        <p class="lead">We will respond with a clear, structured quote.</p>
+    <div class="container hero-page-grid">
+        <div>
+            <p class="eyebrow">Free quote</p>
+            <h1>Let’s get your space ready.</h1>
+            <p class="lead">Tell us what needs attention, where you are located, and when you would like service. We’ll come back with a clear next step.</p>
+        </div>
+        <figure class="hero-page-visual">
+            <img src="<?= base_url('assets/images/airbnb-cleaning.jpg') ?>" alt="Freshly prepared short-term rental interior" fetchpriority="high">
+        </figure>
     </div>
 </section>
 
@@ -55,12 +60,25 @@
             <button class="button button-primary" type="submit">Send request</button>
         </form>
         <aside class="form-aside card">
+            <p class="card-kicker">A simple process</p>
             <h2>What happens next</h2>
             <ul class="check-list">
-                <li>We review the details</li>
-                <li>We confirm the scope</li>
+                <li>We review your space and service needs</li>
+                <li>We confirm the scope and availability</li>
                 <li>We reply with a clear estimate</li>
             </ul>
+            <div class="aside-rule"></div>
+            <p class="aside-note">Helpful details include the property type, approximate size, preferred date, and any priority areas.</p>
         </aside>
+    </div>
+</section>
+
+<section class="section section-muted quote-notes">
+    <div class="container quote-notes-grid">
+        <div>
+            <p class="eyebrow">Built around your space</p>
+            <h2>One clean can make the whole place feel different.</h2>
+        </div>
+        <p>Whether you are preparing a home, office, rental, or newly finished space, Precision Sparkle brings careful detail and dependable scheduling to the job.</p>
     </div>
 </section>

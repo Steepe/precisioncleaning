@@ -1,14 +1,24 @@
 <section class="section hero hero-page">
-    <div class="container">
-        <p class="eyebrow">Contact</p>
-        <h1>Reach the team directly.</h1>
-        <p class="lead">Send an enquiry and we’ll respond as soon as possible.</p>
+    <div class="container hero-page-grid">
+        <div>
+            <p class="eyebrow">Contact the team</p>
+            <h1>Let’s make your next clean easy.</h1>
+            <p class="lead">Tell us a little about your space, and we’ll help you find the right service and next step.</p>
+        </div>
+        <figure class="hero-page-visual">
+            <img src="<?= base_url('assets/images/about-precision.jpg') ?>" alt="Precision Sparkle cleaning team at work" fetchpriority="high">
+        </figure>
     </div>
 </section>
 
 <section class="section">
     <div class="container form-grid">
         <form class="form-panel" method="post" action="<?= site_url('contact') ?>">
+            <div class="form-heading">
+                <p class="eyebrow">Send an enquiry</p>
+                <h2>What can we help with?</h2>
+                <p>Share the basics and our team will follow up with a clear response.</p>
+            </div>
             <?= csrf_field() ?>
             <div class="field-grid">
                 <label>
@@ -39,6 +49,7 @@
             $tel  = cms_setting('contact.phone_tel', '+1' . preg_replace('/\D+/', '', (string) $contactPhone));
         ?>
         <aside class="form-aside card">
+            <p class="card-kicker">Toronto &amp; the GTA</p>
             <h2>Contact details</h2>
             <p><strong><?= esc($siteName) ?></strong></p>
             <?php if (! empty($addr)): ?><p><?= nl2br(esc($addr)) ?></p><?php endif; ?>
@@ -49,6 +60,8 @@
             <?php if (! empty($businessHours)): ?>
                 <p><strong>Hours:</strong> <?= esc($businessHours) ?></p>
             <?php endif; ?>
+            <div class="aside-rule"></div>
+            <p class="aside-note">For the fastest estimate, include the property type, approximate size, and the service you have in mind.</p>
         </aside>
     </div>
 </section>
