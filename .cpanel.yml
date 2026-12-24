@@ -12,3 +12,5 @@ deployment:
     - /bin/cp spark "$DEPLOYPATH"
 
     - /bin/chmod +x "$DEPLOYPATH/spark"
+
+    - cd "$DEPLOYPATH" && php spark db:seed FlyerContentSeeder
