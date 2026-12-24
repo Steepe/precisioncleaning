@@ -21,3 +21,4 @@ application/logs/*
 /writable/logs
 .DS_Store
 vendor.zip
+/build

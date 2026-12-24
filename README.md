@@ -28,6 +28,25 @@ to your `app` folder. The affected files can be copied or merged from
 Copy `env` to `.env` and tailor for your app, specifically the baseURL
 and any database settings.
 
+## GitHub Actions Deployment
+
+The repository includes `.github/workflows/ci-cd.yml`. Pull requests and pushes
+run Composer validation, PHP syntax checks, route checks, and PHPUnit. A push to
+`main` deploys to Namecheap cPanel over FTPS.
+
+Configure these GitHub repository secrets before enabling production deploys:
+
+- `FTP_SERVER` - Namecheap/cPanel FTP hostname
+- `FTP_USERNAME` - cPanel FTP account username
+- `FTP_PASSWORD` - cPanel FTP account password
+- `FTP_SERVER_DIR` - existing deployment directory relative to the FTP account root
+
+Keep the production `.env` on the server. The workflow deliberately excludes
+`.env` and `writable/` from synchronization. Configure the web server document
+root as the existing deployment directory's `public/` folder. Run CodeIgniter
+migrations manually from cPanel Terminal after schema changes; FTPS cannot run
+server-side PHP commands.
+
 ## Important Change with index.php
 
 `index.php` is no longer in the root of the project! It has been moved inside the *public* folder,

@@ -1,0 +1,16 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/creyjzkn/precisionsparklecleaning.ca/
+
+    - /bin/cp -R app "$DEPLOYPATH"
+    - /bin/cp -R public "$DEPLOYPATH"
+
+    - /bin/cp composer.json "$DEPLOYPATH"
+    - /bin/cp composer.lock "$DEPLOYPATH"
+    - /bin/cp preload.php "$DEPLOYPATH"
+    - /bin/cp spark "$DEPLOYPATH"
+
+    - /bin/chmod +x "$DEPLOYPATH/spark"
+
+    - cd "$DEPLOYPATH" && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
